@@ -1,0 +1,32 @@
+name: Build RedVisual
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Fix class name
+        run: find src -name '*.java' -exec sed -i 's/ResourceLocation/Identifier/g' {} +
+
+      - name: Build RedVisual
+        run: gradle build --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: RedVisual-JAR
+          path: build/libs/*.jar
